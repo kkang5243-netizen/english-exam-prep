@@ -28,6 +28,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { liftEmbeddedChoices } from "@/lib/embedded-choices";
 
 const STEPS = [
   { id: 1, title: "학교 정보", icon: Building2 },
@@ -146,7 +147,7 @@ export function MockExamNew() {
       { data: { title: examTitle, config: finalConfig } },
       {
         onSuccess: (data) => {
-          setCandidates(data.candidates);
+          setCandidates(data.candidates.map(liftEmbeddedChoices));
           setSelectedIndices(new Set());
         },
         onError: (error: unknown) => {

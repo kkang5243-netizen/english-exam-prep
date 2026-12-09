@@ -31,7 +31,8 @@ function fmtPoints(p: number) {
 }
 
 function stripChoiceMarker(choice: string) {
-  return choice.replace(/^\s*(?:[①②③④⑤]|\(\d\)|\d[.)])\s*/, "");
+  // Keep choices that are only a position label, e.g. "(1)" for 문장 삽입.
+  return choice.replace(/^\s*(?:[①②③④⑤]|\(\d\)|\d[.)])\s*/, "") || choice.trim();
 }
 
 /** 2026-12 → 2026학년도, 2027-02 → 2026학년도 (Korean school year starts in March). */

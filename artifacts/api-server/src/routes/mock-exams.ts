@@ -14,6 +14,7 @@ import {
 import { db, mockExamsTable, worksheetsTable } from "@workspace/db";
 import { desc, eq, inArray } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { liftEmbeddedChoices } from "../lib/embedded-choices";
 
 const router: IRouter = Router();
 
@@ -170,6 +171,7 @@ Respond with this exact JSON structure:
 }
 - sourceType이 "external"이면 sourceReference는 null.
 - format이 "essay" 또는 "writing"이면 choices는 null이고 rubric은 반드시 채우세요.
+- 객관식 보기 5개는 반드시 choices 배열에만, 각 항목에 보기 내용 전체를 넣으세요(예: "① (B)-(A)-(C)"). 보기(①~⑤ 줄)를 question이나 passage 안에 쓰지 마세요. 글의 순서·문장 삽입처럼 보기가 짧아도 choices에 넣습니다.
 - reviewStatus는 모두 "ai_generated"로 설정하되, 검증에서 문제가 발견된 문항은 "needs_verification"으로 설정하고 reviewMessage를 채우세요.
 - number는 1부터 ${candidateCount}까지 순서대로.`;
 
@@ -210,6 +212,7 @@ Respond with this exact JSON structure:
     // Enforce format-conditional rules the schema alone cannot express:
     // drop malformed MC questions, flag missing rubrics for teacher review.
     const cleaned = result.data.candidates
+      .map((c) => (c.format === "multiple_choice" ? liftEmbeddedChoices(c) : c))
       .filter((c) => c.format !== "multiple_choice" || (c.choices && c.choices.length === 5))
       .map((c) => {
         if ((c.format === "essay" || c.format === "writing") && !c.rubric) {

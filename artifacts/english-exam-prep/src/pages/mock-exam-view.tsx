@@ -28,6 +28,7 @@ import { renderElementToPdf } from "@/lib/pdf";
 import { jsPDF, html2canvas } from "@/lib/pdf-runtime";
 import { SchoolExamPaper, orderForSchoolPaper, type PaperItem } from "@/components/school-exam-paper";
 import { downloadSchoolPaperPdf } from "@/lib/school-paper-pdf";
+import { liftEmbeddedChoices } from "@/lib/embedded-choices";
 
 const REVIEW_STATUS_LABELS: Record<MockExamQuestionReviewStatus, { label: string, color: string }> = {
   ai_generated: { label: "AI 생성 완료", color: "bg-blue-100 text-blue-700 border-blue-200" },
@@ -290,7 +291,7 @@ export function MockExamView() {
   useEffect(() => {
     if (exam && initializedForId.current !== id) {
       initializedForId.current = id;
-      setLocalQuestions(exam.questions);
+      setLocalQuestions(exam.questions.map(liftEmbeddedChoices));
       setSelectedNumbers(new Set(exam.questions.map(q => q.number)));
     }
   }, [exam, id]);
