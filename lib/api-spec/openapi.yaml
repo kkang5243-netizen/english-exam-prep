@@ -1,0 +1,2289 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for English Exam Prep worksheet generator
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: worksheets
+    description: Worksheet generation and management
+  - name: exams
+    description: Saved exam management
+  - name: schoolProfiles
+    description: School exam profile management
+  - name: mockExams
+    description: School-specific high-difficulty mock exam module
+paths:
+  /worksheet-folders:
+    get:
+      operationId: listWorksheetFolders
+      tags: [worksheets]
+      responses:
+        "200":
+          description: Textbook folders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorksheetFolder"
+    post:
+      operationId: createWorksheetFolder
+      tags: [worksheets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorksheetFolderInput"
+      responses:
+        "201":
+          description: Created folder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorksheetFolder"
+        "409":
+          description: Duplicate textbook folder name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /worksheet-folders/move:
+    post:
+      operationId: moveWorksheetsToFolder
+      tags: [worksheets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveWorksheetsInput"
+      responses:
+        "200":
+          description: Moved worksheets without changing content
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [movedCount]
+                properties:
+                  movedCount:
+                    type: integer
+  /worksheet-folders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: renameWorksheetFolder
+      tags: [worksheets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorksheetFolderInput"
+      responses:
+        "200":
+          description: Renamed folder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorksheetFolder"
+        "409":
+          description: Duplicate folder name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteWorksheetFolder
+      tags: [worksheets]
+      responses:
+        "204":
+          description: Deleted empty folder
+        "409":
+          description: Folder is not empty; worksheets are preserved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /worksheets:
+    get:
+      operationId: listWorksheets
+      tags: [worksheets]
+      summary: List all saved worksheets
+      responses:
+        "200":
+          description: List of worksheets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorksheetSummary"
+    post:
+      operationId: saveWorksheet
+      tags: [worksheets]
+      summary: Save a generated worksheet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorksheetInput"
+      responses:
+        "201":
+          description: Saved worksheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+
+  /worksheets/stats:
+    get:
+      operationId: getWorksheetStats
+      tags: [worksheets]
+      summary: Get worksheet statistics
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorksheetStats"
+
+  /worksheets/generate:
+    post:
+      operationId: generateWorksheet
+      tags: [worksheets]
+      summary: Generate worksheet content from passage using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateInput"
+      responses:
+        "200":
+          description: Generated worksheet content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedContent"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /worksheets/extract-passage:
+    post:
+      operationId: extractWorksheetPassage
+      tags: [worksheets]
+      summary: Extract an English passage from an image or PDF
+      parameters:
+        - in: header
+          name: X-File-Name
+          required: true
+          description: File name encoded with encodeURIComponent
+          schema:
+            type: string
+        - in: header
+          name: X-File-Type
+          required: true
+          schema:
+            type: string
+            enum: [image/png, image/jpeg, image/webp, application/pdf]
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Extracted English passage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractPassageResult"
+        "400":
+          description: Invalid or unreadable file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Cross-origin request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "408":
+          description: Upload body read deadline exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Too many extraction requests (includes Retry-After header)
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds until another extraction may be attempted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "413":
+          description: File too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Passage extraction failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Extraction concurrency limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /worksheets/exam/generate:
+    post:
+      operationId: generateExam
+      tags: [worksheets]
+      summary: Generate a mock exam paper from saved worksheets using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateExamInput"
+      responses:
+        "200":
+          description: Generated exam content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedExam"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /worksheets/essay-workbook:
+    post:
+      operationId: generateEssayWorkbook
+      tags: [worksheets]
+      summary: Generate or retrieve a passage-based model essay without changing other study content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EssayWorkbookInput"
+      responses:
+        "200":
+          description: Passage-based model essay and teacher grading points
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EssayWorkbook"
+        "400":
+          description: Invalid passage
+        "404":
+          description: Worksheet not found
+        "409":
+          description: Essay generation already running
+        "500":
+          description: Essay generation failed
+
+  /worksheets/word-relations:
+    post:
+      operationId: generateWordRelations
+      tags: [worksheets]
+      summary: Add synonyms and antonyms to the English-English vocabulary study set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WordRelationsInput"
+      responses:
+        "200":
+          description: The study words with synonyms and antonyms filled in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WordRelationsResult"
+        "400":
+          description: No words to work on
+        "404":
+          description: Worksheet or its vocabulary set not found
+        "409":
+          description: Generation already running
+        "500":
+          description: Generation failed
+
+  /worksheets/{id}/hard-exam:
+    post:
+      operationId: generateHardExam
+      tags: [worksheets]
+      summary: Replace the 25 exam questions (9번 시험지) with top-difficulty ones and save
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The new questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HardExamResult"
+        "404":
+          description: Worksheet not found
+        "409":
+          description: Generation already running
+        "500":
+          description: Generation failed
+
+  /worksheets/vocab-grammar:
+    post:
+      operationId: generateVocabGrammar
+      tags: [worksheets]
+      summary: Generate or retrieve the English-English vocabulary study set and 20 passage grammar questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VocabGrammarInput"
+      responses:
+        "200":
+          description: Vocabulary study set (English definitions, Korean meanings) and 20 grammar questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VocabGrammar"
+        "400":
+          description: Invalid passage
+        "404":
+          description: Worksheet not found
+        "409":
+          description: Generation already running
+        "500":
+          description: Generation failed
+
+  /worksheets/{id}/syntax-study:
+    post:
+      operationId: addWorksheetSyntaxStudy
+      tags: [worksheets]
+      summary: Add a grammar study box (기본 원칙·이 문장에서는·암기 포인트) to each sentence of the existing sentence analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Worksheet with syntax study added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "404":
+          description: Worksheet not found
+        "409":
+          description: Already running
+        "500":
+          description: Generation failed
+
+  /worksheets/{id}/syntax-forms:
+    post:
+      operationId: addWorksheetSyntaxForms
+      tags: [worksheets]
+      summary: Add grammatical form names (to부정사, 전치사구 ...) to existing sentence analysis without changing it
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Worksheet with syntax forms added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "404":
+          description: Worksheet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Form generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /worksheets/{id}/study-content:
+    post:
+      operationId: generateWorksheetStudyContent
+      tags: [worksheets]
+      summary: Add vocabulary and sentence analysis to an existing worksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Worksheet with generated study content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "404":
+          description: Worksheet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Study content generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /worksheets/{id}/reading-workbook:
+    post:
+      operationId: generateWorksheetReadingWorkbook
+      tags: [worksheets]
+      summary: Add English comprehension, sequencing and discussion to a worksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Worksheet with reading workbook
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "400":
+          description: Invalid worksheet ID
+        "404":
+          description: Worksheet not found
+        "409":
+          description: Generation already running
+        "500":
+          description: Generation failed
+
+  /exams:
+    get:
+      operationId: listExams
+      tags: [exams]
+      summary: List saved exams
+      responses:
+        "200":
+          description: List of saved exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedExamSummary"
+    post:
+      operationId: saveExam
+      tags: [exams]
+      summary: Save a generated exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveExamInput"
+      responses:
+        "201":
+          description: Saved exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedExam"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /exams/{id}:
+    get:
+      operationId: getExam
+      tags: [exams]
+      summary: Get a saved exam by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Saved exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedExam"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteExam
+      tags: [exams]
+      summary: Delete a saved exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /school-profiles:
+    get:
+      operationId: listSchoolProfiles
+      tags: [schoolProfiles]
+      summary: List school exam profiles
+      responses:
+        "200":
+          description: List of school profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SchoolProfile"
+    post:
+      operationId: createSchoolProfile
+      tags: [schoolProfiles]
+      summary: Create a school exam profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolProfileInput"
+      responses:
+        "201":
+          description: Created profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolProfile"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /school-profiles/{id}:
+    put:
+      operationId: updateSchoolProfile
+      tags: [schoolProfiles]
+      summary: Update a school exam profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SchoolProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteSchoolProfile
+      tags: [schoolProfiles]
+      summary: Delete a school exam profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /mock-exams/generate:
+    post:
+      operationId: generateMockExamCandidates
+      tags: [mockExams]
+      summary: Generate AI question candidates for a school mock exam (about 1.8-2x the target count so the teacher can select)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateMockExamInput"
+      responses:
+        "200":
+          description: Generated candidate questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedMockExam"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /mock-exams:
+    get:
+      operationId: listMockExams
+      tags: [mockExams]
+      summary: List saved school mock exams
+      responses:
+        "200":
+          description: List of mock exams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MockExamSummary"
+    post:
+      operationId: saveMockExam
+      tags: [mockExams]
+      summary: Save a composed school mock exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockExamInput"
+      responses:
+        "201":
+          description: Saved mock exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockExam"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /mock-exams/{id}:
+    get:
+      operationId: getMockExam
+      tags: [mockExams]
+      summary: Get a saved mock exam by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mock exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockExam"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    put:
+      operationId: updateMockExam
+      tags: [mockExams]
+      summary: Update a saved mock exam (edit questions, reorder, points, review status)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MockExamInput"
+      responses:
+        "200":
+          description: Updated mock exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MockExam"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteMockExam
+      tags: [mockExams]
+      summary: Delete a saved mock exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /worksheets/{id}:
+    patch:
+      operationId: renameWorksheet
+      tags: [worksheets]
+      summary: Rename a saved worksheet without changing its content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorksheetTitleUpdate"
+      responses:
+        "200":
+          description: Renamed worksheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "400":
+          description: Invalid title or ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Worksheet not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    get:
+      operationId: getWorksheet
+      tags: [worksheets]
+      summary: Get a saved worksheet by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Worksheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Worksheet"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteWorksheet
+      tags: [worksheets]
+      summary: Delete a saved worksheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+components:
+  schemas:
+    EssayWorkbookInput:
+      type: object
+      required: [title, passage]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        passage:
+          type: string
+          minLength: 20
+          maxLength: 30000
+        worksheetId:
+          type: integer
+          minimum: 1
+    EssayWorkbook:
+      type: object
+      required: [sampleTitle, sampleParagraphs, keyPoints]
+      properties:
+        sampleTitle:
+          type: string
+          minLength: 1
+          maxLength: 250
+        sampleParagraphs:
+          type: array
+          minItems: 3
+          maxItems: 4
+          items:
+            type: string
+            minLength: 10
+            maxLength: 2000
+        keyPoints:
+          type: array
+          minItems: 3
+          maxItems: 5
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+    OptionalEssayWorkbook:
+      anyOf:
+        - $ref: "#/components/schemas/EssayWorkbook"
+        - type: "null"
+    VocabGrammarInput:
+      type: object
+      required: [title, passage]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        passage:
+          type: string
+          minLength: 20
+          maxLength: 30000
+        words:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/VocabularyItem"
+        worksheetId:
+          type: integer
+          minimum: 1
+    WordStudyItem:
+      type: object
+      required: [word, partOfSpeech, englishDefinition, meaning, example]
+      properties:
+        word:
+          type: string
+          minLength: 1
+          maxLength: 120
+        partOfSpeech:
+          type: string
+          maxLength: 40
+        englishDefinition:
+          type: string
+          minLength: 3
+          maxLength: 400
+          description: Simple English-English definition that does not contain the word itself
+        meaning:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Korean meaning
+        example:
+          type: string
+          maxLength: 800
+          description: Example sentence from the passage
+        synonyms:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          description: Synonyms with the same meaning used in the passage (optional; older sets have none)
+        antonyms:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+            minLength: 1
+            maxLength: 60
+          description: Antonyms of the passage meaning; empty when no natural antonym exists
+    HardExamResult:
+      type: object
+      required: [questions]
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+    WordRelationsInput:
+      type: object
+      properties:
+        worksheetId:
+          type: integer
+          minimum: 1
+        words:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/WordStudyItem"
+    WordRelationsResult:
+      type: object
+      required: [words]
+      properties:
+        words:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/WordStudyItem"
+    GrammarQuizQuestion:
+      type: object
+      required: [number, type, skill, question, answer, explanation]
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          maximum: 20
+        type:
+          type: string
+          enum: [multiple_choice, short_answer]
+        skill:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Korean grammar focus label, e.g. 문장 형식, 시제, 수동태
+        question:
+          type: string
+          minLength: 1
+          maxLength: 600
+          description: Korean directive
+        sentence:
+          type: ["string", "null"]
+          maxLength: 1200
+          description: English sentence(s) or box text for the question
+        choices:
+          type: ["array", "null"]
+          items:
+            type: string
+            maxLength: 400
+          description: Five choices labeled ①~⑤ for multiple choice, null for short answer
+        answer:
+          type: string
+          minLength: 1
+          maxLength: 600
+        explanation:
+          type: string
+          minLength: 1
+          maxLength: 1200
+    VocabGrammar:
+      type: object
+      required: [words, grammarQuiz]
+      properties:
+        words:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/WordStudyItem"
+        grammarQuiz:
+          type: array
+          minItems: 20
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/GrammarQuizQuestion"
+    OptionalVocabGrammar:
+      anyOf:
+        - $ref: "#/components/schemas/VocabGrammar"
+        - type: "null"
+    MoveWorksheetsInput:
+      type: object
+      required: [worksheetIds, folderId]
+      properties:
+        worksheetIds:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: integer
+            minimum: 1
+        folderId:
+          type: ["integer", "null"]
+          minimum: 1
+    WorksheetFolderInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+    WorksheetFolder:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ExtractPassageResult:
+      type: object
+      required: [passage]
+      properties:
+        passage:
+          type: string
+          description: English passage extracted from the uploaded image or PDF
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    ChunkItem:
+      type: object
+      properties:
+        sentence:
+          type: string
+          description: Original sentence
+        chunks:
+          type: array
+          items:
+            type: string
+          description: Sentence broken into meaningful chunks
+        korean:
+          type: string
+          description: Korean translation of the sentence
+      required:
+        - sentence
+        - chunks
+        - korean
+
+    GrammarPoint:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Grammar point title (Korean)
+        explanation:
+          type: string
+          description: Grammar explanation in Korean
+        examples:
+          type: array
+          items:
+            type: string
+          description: Example sentences from the passage
+      required:
+        - title
+        - explanation
+        - examples
+
+    VocabularyItem:
+      type: object
+      properties:
+        word:
+          type: string
+          description: English vocabulary word or phrase
+        partOfSpeech:
+          type: string
+          description: Korean part of speech
+        meaning:
+          type: string
+          description: Korean definition used as the teacher answer
+        example:
+          type: string
+          description: Example sentence from the passage
+      required: [word, partOfSpeech, meaning, example]
+
+    SyntaxPhrase:
+      type: object
+      properties:
+        label:
+          type: string
+          enum: [S, V, O, IO, DO, C, OC, M]
+          description: "Sentence role: S subject, V verb, O object (3rd pattern), IO indirect object and DO direct object (4th pattern), C subject complement, OC object complement (5th pattern), or M modifier"
+        text:
+          type: string
+          description: Exact phrase from the sentence
+        form:
+          type: string
+          description: "Short Korean name of the phrase's grammatical form, e.g. to부정사(명사적), 전치사구, 동명사구, 명사절(that절), 부사절(조건), 현재분사구"
+      required: [label, text]
+
+    SyntaxItem:
+      type: object
+      properties:
+        sentence:
+          type: string
+          description: Original English sentence from the passage
+        phrases:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyntaxPhrase"
+        literalTranslation:
+          type: string
+          description: Korean translation following the English structure
+        naturalTranslation:
+          type: string
+          description: Natural Korean translation
+        grammarNote:
+          type: string
+          description: Short Korean note about important sentence grammar
+        study:
+          $ref: "#/components/schemas/SyntaxStudy"
+      required: [sentence, phrases, literalTranslation, naturalTranslation, grammarNote]
+
+    SyntaxStudy:
+      type: object
+      description: Grammar study box shown under the sentence in 5-2 (optional; older sets have none)
+      required: [point, rule, overview, memorize]
+      properties:
+        point:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Korean name of the key grammar point, e.g. to부정사의 형용사적 용법
+        rule:
+          type: string
+          minLength: 1
+          maxLength: 400
+          description: 기본 원칙 — the general rule in Korean, with the pattern (e.g. 명사 + to + 동사원형)
+        overview:
+          type: string
+          minLength: 1
+          maxLength: 400
+          description: 이 문장에서는 — how the rule works in this sentence
+        memorize:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+          description: 암기 포인트 — short points to memorize, including a common 시험 함정
+        example:
+          type: string
+          maxLength: 300
+          description: One more simple English example using the same grammar (with Korean meaning)
+
+    Question:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: Question number (1-25)
+        type:
+          type: string
+          enum: [multiple_choice, short_answer]
+          description: Question type
+        question:
+          type: string
+          description: Question text in Korean
+        choices:
+          type: ["array", "null"]
+          items:
+            type: string
+          description: Answer choices for multiple choice (5 choices)
+        answer:
+          type: string
+          description: Correct answer
+        explanation:
+          type: string
+          description: Answer explanation in Korean
+        level:
+          type: string
+          maxLength: 20
+          description: Difficulty marker, "최상" for top-level questions (older sets have none)
+      required:
+        - number
+        - type
+        - question
+        - answer
+        - explanation
+
+    OrderStatement:
+      type: object
+      properties:
+        statement:
+          type: string
+          minLength: 1
+        correctPosition:
+          type: integer
+          minimum: 1
+          maximum: 8
+      required: [statement, correctPosition]
+
+    ComprehensionQuestion:
+      type: object
+      properties:
+        category:
+          type: string
+          enum: [Reference, Main Idea, Detail, Inference, Vocabulary]
+        question:
+          type: string
+          minLength: 1
+        choices:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: string
+            minLength: 1
+        answerIndex:
+          type: integer
+          minimum: 0
+          maximum: 3
+        explanation:
+          type: string
+          minLength: 1
+      required: [category, question, choices, answerIndex, explanation]
+
+    DiscussionResponse:
+      type: object
+      properties:
+        mySide:
+          type: string
+          minLength: 1
+        reasonAndFact:
+          type: string
+          minLength: 1
+        someoneMaySay:
+          type: string
+          minLength: 1
+        butIThink:
+          type: string
+          minLength: 1
+      required: [mySide, reasonAndFact, someoneMaySay, butIThink]
+
+    DiscussionQuestion:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+        sampleResponse:
+          $ref: "#/components/schemas/DiscussionResponse"
+      required: [question, sampleResponse]
+
+    RetellingResponse:
+      type: object
+      properties:
+        first:
+          type: string
+          minLength: 1
+        then:
+          type: string
+          minLength: 1
+        afterThat:
+          type: string
+          minLength: 1
+        finally:
+          type: string
+          minLength: 1
+      required: [first, then, afterThat, finally]
+
+    PassageWriting:
+      type: object
+      properties:
+        mainIdea:
+          type: string
+          minLength: 1
+        supportingSentence1:
+          type: string
+          minLength: 1
+        supportingSentence2:
+          type: string
+          minLength: 1
+        explanation:
+          type: string
+          minLength: 1
+        gradingPoints:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: string
+            minLength: 1
+      required: [mainIdea, supportingSentence1, supportingSentence2, explanation, gradingPoints]
+
+    ReadingWorkbook:
+      type: object
+      properties:
+        orderItems:
+          type: array
+          minItems: 2
+          maxItems: 8
+          items:
+            $ref: "#/components/schemas/OrderStatement"
+        retellingSample:
+          $ref: "#/components/schemas/RetellingResponse"
+        comprehension:
+          type: array
+          minItems: 3
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/ComprehensionQuestion"
+        discussion:
+          type: array
+          minItems: 0
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/DiscussionQuestion"
+        passageWriting:
+          $ref: "#/components/schemas/PassageWriting"
+      required: [orderItems, retellingSample, comprehension, discussion]
+
+    OptionalReadingWorkbook:
+      anyOf:
+        - $ref: "#/components/schemas/ReadingWorkbook"
+        - type: "null"
+
+    GeneratedContent:
+      type: object
+      properties:
+        essayWorkbook:
+          $ref: "#/components/schemas/OptionalEssayWorkbook"
+        vocabGrammar:
+          $ref: "#/components/schemas/OptionalVocabGrammar"
+        chunking:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkItem"
+        grammar:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarPoint"
+        vocabulary:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabularyItem"
+        syntax:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyntaxItem"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        readingWorkbook:
+          $ref: "#/components/schemas/ReadingWorkbook"
+      required:
+        - chunking
+        - grammar
+        - vocabulary
+        - syntax
+        - questions
+        - readingWorkbook
+
+    GenerateInput:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Worksheet title
+        passage:
+          type: string
+          description: English passage text to generate worksheet from
+      required:
+        - passage
+        - title
+
+    WorksheetClassification:
+      type: ["object", "null"]
+      properties:
+        grade:
+          type: ["string", "null"]
+          enum: [중1, 중2, 중3, null]
+        school:
+          type: ["string", "null"]
+          maxLength: 100
+        semester:
+          type: ["string", "null"]
+          enum: [1학기, 2학기, 기타, null]
+        materialType:
+          type: ["string", "null"]
+          enum: [내신 대비, 수행평가, 어휘, 문법, 독해, 본문 분석, 모의고사, 기타, null]
+        unit:
+          type: ["string", "null"]
+          maxLength: 150
+        studentName:
+          type: ["string", "null"]
+          maxLength: 100
+        tags:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 50
+
+    WorksheetTitleUpdate:
+      type: object
+      required: [title]
+      properties:
+        folderId:
+          type: ["integer", "null"]
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        classification:
+          $ref: "#/components/schemas/WorksheetClassification"
+
+    WorksheetInput:
+      type: object
+      properties:
+        essayWorkbook:
+          $ref: "#/components/schemas/OptionalEssayWorkbook"
+        vocabGrammar:
+          $ref: "#/components/schemas/OptionalVocabGrammar"
+        folderId:
+          type: ["integer", "null"]
+          minimum: 1
+        classification:
+          $ref: "#/components/schemas/WorksheetClassification"
+        title:
+          type: string
+        passage:
+          type: string
+        chunking:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkItem"
+        grammar:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarPoint"
+        vocabulary:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabularyItem"
+        syntax:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyntaxItem"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        readingWorkbook:
+          $ref: "#/components/schemas/OptionalReadingWorkbook"
+      required:
+        - title
+        - passage
+        - chunking
+        - grammar
+        - vocabulary
+        - syntax
+        - questions
+
+    ExamQuestion:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: Question number
+        category:
+          type: string
+          description: Korean question-type label (예 글의 주제, 어법, 빈칸 추론, 내용 일치, 지칭 추론, 어휘, 글의 순서, 문장 삽입, 서술형)
+        passage:
+          type: ["string", "null"]
+          description: English reading passage shown in a box above the question. Null when the question references a previous passage or needs none.
+        question:
+          type: string
+          description: Korean directive / question text (발문)
+        choices:
+          type: ["array", "null"]
+          items:
+            type: string
+          description: Answer choices for multiple choice (5 choices). Null for 서술형.
+        type:
+          type: string
+          enum: [multiple_choice, short_answer]
+          description: Question type
+        points:
+          type: integer
+          description: Points for this question (배점)
+        answer:
+          type: string
+          description: Correct answer
+        explanation:
+          type: string
+          description: Answer explanation in Korean
+      required:
+        - number
+        - category
+        - question
+        - type
+        - points
+        - answer
+        - explanation
+
+    GeneratedExam:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Exam title
+        examType:
+          type: string
+          description: Exam type label (중간고사 / 기말고사)
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamQuestion"
+      required:
+        - title
+        - examType
+        - questions
+
+    GenerateExamInput:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Exam title
+        examType:
+          type: string
+          enum: [중간고사, 기말고사]
+          description: Type of exam to generate
+        worksheetIds:
+          type: array
+          items:
+            type: integer
+          description: IDs of saved worksheets to use as the exam range
+        totalQuestions:
+          type: integer
+          description: Total number of questions to generate
+        includeWriting:
+          type: boolean
+          description: Whether to include 서술형 (writing) questions
+        questionMode:
+          type: string
+          enum: [mixed, objective_only, writing_only]
+          description: Composition of the exam — mixed (객관식+서술형), objective_only (객관식만), or writing_only (서술형만)
+        grammarPoints:
+          type: array
+          items:
+            type: string
+          description: Grammar points to emphasize in 어법/서술형 questions (e.g. to부정사 형용사적 용법, 현재완료)
+      required:
+        - title
+        - examType
+        - worksheetIds
+        - totalQuestions
+        - includeWriting
+
+    WorksheetSummary:
+      type: object
+      properties:
+        folderId:
+          type: ["integer", "null"]
+          minimum: 1
+        classification:
+          $ref: "#/components/schemas/WorksheetClassification"
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        questionCount:
+          type: integer
+      required:
+        - id
+        - title
+        - createdAt
+        - questionCount
+
+    Worksheet:
+      type: object
+      properties:
+        essayWorkbook:
+          $ref: "#/components/schemas/OptionalEssayWorkbook"
+        vocabGrammar:
+          $ref: "#/components/schemas/OptionalVocabGrammar"
+        folderId:
+          type: ["integer", "null"]
+          minimum: 1
+        classification:
+          $ref: "#/components/schemas/WorksheetClassification"
+        id:
+          type: integer
+        title:
+          type: string
+        passage:
+          type: string
+        chunking:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkItem"
+        grammar:
+          type: array
+          items:
+            $ref: "#/components/schemas/GrammarPoint"
+        vocabulary:
+          type: array
+          items:
+            $ref: "#/components/schemas/VocabularyItem"
+        syntax:
+          type: array
+          items:
+            $ref: "#/components/schemas/SyntaxItem"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        readingWorkbook:
+          $ref: "#/components/schemas/OptionalReadingWorkbook"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - passage
+        - chunking
+        - grammar
+        - vocabulary
+        - syntax
+        - questions
+        - createdAt
+        - readingWorkbook
+
+    SaveExamInput:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Exam title
+        examType:
+          type: string
+          description: Exam type label (중간고사 / 기말고사)
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamQuestion"
+      required:
+        - title
+        - examType
+        - questions
+
+    SavedExamSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        examType:
+          type: string
+        questionCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - examType
+        - questionCount
+        - createdAt
+
+    SavedExam:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        examType:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamQuestion"
+        questionCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - examType
+        - questions
+        - questionCount
+        - createdAt
+
+    RatioPair:
+      type: object
+      description: Source ratio between textbook-based and external-passage-based questions. Must sum to 100.
+      properties:
+        textbook:
+          type: integer
+          description: Textbook/publisher-based percentage
+        external:
+          type: integer
+          description: External-passage-based percentage
+      required:
+        - textbook
+        - external
+
+    QuestionTypeRatio:
+      type: object
+      description: Question format distribution in percent. Must sum to 100.
+      properties:
+        objective:
+          type: integer
+          description: 객관식 percentage
+        shortAnswer:
+          type: integer
+          description: 단답형 percentage
+        essay:
+          type: integer
+          description: 서술형 percentage
+        writing:
+          type: integer
+          description: 영작형 percentage
+      required:
+        - objective
+        - shortAnswer
+        - essay
+        - writing
+
+    DifficultyRatio:
+      type: object
+      description: Difficulty distribution in percent. Must sum to 100.
+      properties:
+        basic:
+          type: integer
+          description: 기본 percentage
+        midHigh:
+          type: integer
+          description: 중상 percentage
+        high:
+          type: integer
+          description: 고난도 percentage
+        top:
+          type: integer
+          description: 최상위 percentage
+      required:
+        - basic
+        - midHigh
+        - high
+        - top
+
+    SchoolProfileInput:
+      type: object
+      properties:
+        region:
+          type: string
+          description: 지역 (예 경기도 화성시)
+        schoolName:
+          type: string
+          description: 학교명 (예 안화중학교)
+        grade:
+          type: integer
+          description: 학년 (1-3)
+        semester:
+          type: integer
+          description: 학기 (1-2)
+        examType:
+          type: string
+          description: 기본 시험 종류 (예 1학기 중간고사)
+        publisher:
+          type: string
+          description: 기본 교과서 출판사 (예 YBM, 능률, 천재교육)
+        sourceRatio:
+          $ref: "#/components/schemas/RatioPair"
+        questionTypeRatio:
+          $ref: "#/components/schemas/QuestionTypeRatio"
+        difficultyRatio:
+          $ref: "#/components/schemas/DifficultyRatio"
+        defaultQuestionCount:
+          type: integer
+          description: 기본 총 문항 수
+        defaultExamMinutes:
+          type: integer
+          description: 기본 시험 시간(분)
+        defaultTotalScore:
+          type: integer
+          description: 기본 총점
+        teacherNotes:
+          type: ["string", "null"]
+          description: 학교 출제 경향 메모
+      required:
+        - region
+        - schoolName
+        - grade
+        - semester
+        - examType
+        - publisher
+        - sourceRatio
+        - questionTypeRatio
+        - difficultyRatio
+        - defaultQuestionCount
+        - defaultExamMinutes
+        - defaultTotalScore
+
+    SchoolProfile:
+      allOf:
+        - $ref: "#/components/schemas/SchoolProfileInput"
+        - type: object
+          properties:
+            id:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - createdAt
+
+    ScoringRubricItem:
+      type: object
+      properties:
+        condition:
+          type: string
+          description: 채점 조건 (Korean)
+        score:
+          type: integer
+          description: 부여 점수
+      required:
+        - condition
+        - score
+
+    SubjectiveRubric:
+      type: object
+      description: 서술형/영작형 채점 기준. Null for objective questions.
+      properties:
+        modelAnswer:
+          type: string
+          description: 모범 답안 (English)
+        requiredElements:
+          type: array
+          items:
+            type: string
+          description: 필수 포함 요소
+        allowedAlternatives:
+          type: array
+          items:
+            type: string
+          description: 허용 가능한 대체 표현
+        scoringRubric:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoringRubricItem"
+      required:
+        - modelAnswer
+        - requiredElements
+        - allowedAlternatives
+        - scoringRubric
+
+    SourceReference:
+      type: object
+      description: Link back to the textbook source. Shown only on the teacher view. Null for external-passage questions.
+      properties:
+        publisher:
+          type: ["string", "null"]
+          description: 출판사
+        lesson:
+          type: ["string", "null"]
+          description: 연계 과 (예 Lesson 3)
+        grammarPoints:
+          type: array
+          items:
+            type: string
+          description: 연계 문법
+        vocabularyPoints:
+          type: array
+          items:
+            type: string
+          description: 연계 어휘
+        sentenceRef:
+          type: ["string", "null"]
+          description: 연계 문장 설명 (예 교과서 본문 4번째 문장)
+      required:
+        - grammarPoints
+        - vocabularyPoints
+
+    QuestionValidation:
+      type: object
+      description: AI self-validation result for the question
+      properties:
+        singleCorrectAnswer:
+          type: boolean
+        evidenceExists:
+          type: boolean
+        ambiguityDetected:
+          type: boolean
+        reviewMessage:
+          type: string
+          description: Warning / revision suggestion for the teacher when validation flags an issue. Empty when clean.
+      required:
+        - singleCorrectAnswer
+        - evidenceExists
+        - ambiguityDetected
+        - reviewMessage
+
+    MockExamQuestion:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: Question order number
+        sourceType:
+          type: string
+          enum: [textbook, external]
+          description: 교과서 기반 or 외부지문 기반
+        sourceReference:
+          oneOf:
+            - $ref: "#/components/schemas/SourceReference"
+            - type: "null"
+        passage:
+          type: ["string", "null"]
+          description: English passage shown above the question. Null when none is needed.
+        category:
+          type: string
+          description: Korean question-type label (예 빈칸 추론, 어법, 문장 삽입, 요약문 완성, 조건 영작)
+        format:
+          type: string
+          enum: [multiple_choice, short_answer, essay, writing]
+          description: 객관식 / 단답형 / 서술형 / 영작형
+        difficulty:
+          type: string
+          enum: [basic, mid_high, high, top]
+          description: 기본 / 중상 / 고난도 / 최상위
+        question:
+          type: string
+          description: Korean directive / question text (발문)
+        choices:
+          type: ["array", "null"]
+          items:
+            type: string
+          description: 5 answer choices for multiple choice. Null otherwise.
+        answer:
+          type: string
+          description: Correct answer
+        explanation:
+          type: string
+          description: 상세 해설 (Korean)
+        evidence:
+          type: string
+          description: 정답 근거
+        points:
+          type: integer
+          description: 배점
+        rubric:
+          oneOf:
+            - $ref: "#/components/schemas/SubjectiveRubric"
+            - type: "null"
+        reviewStatus:
+          type: string
+          enum: [ai_generated, needs_verification, in_review, revised, approved]
+          description: 검수 상태
+        validation:
+          $ref: "#/components/schemas/QuestionValidation"
+      required:
+        - number
+        - sourceType
+        - category
+        - format
+        - difficulty
+        - question
+        - answer
+        - explanation
+        - evidence
+        - points
+        - reviewStatus
+        - validation
+
+    MockExamConfig:
+      type: object
+      description: Wizard configuration for a school mock exam
+      properties:
+        region:
+          type: string
+        schoolName:
+          type: string
+        grade:
+          type: integer
+        semester:
+          type: integer
+        examType:
+          type: string
+          description: 시험 종류 (예 1학기 중간고사, 단원평가, 실전 대비 모의고사, 사용자 지정)
+        examDate:
+          type: ["string", "null"]
+          description: 시험 예정일 (YYYY-MM-DD)
+        examMinutes:
+          type: integer
+        totalQuestions:
+          type: integer
+        totalScore:
+          type: integer
+        publisher:
+          type: string
+          description: 교과서 출판사
+        scopeText:
+          type: ["string", "null"]
+          description: 시험 범위 자료 — 본문/대화문/문법/단어/프린트 등을 붙여넣은 텍스트
+        worksheetIds:
+          type: array
+          items:
+            type: integer
+          description: 시험 범위로 사용할 저장된 워크시트 ID들
+        externalTopics:
+          type: array
+          items:
+            type: string
+          description: 외부지문 주제 (예 과학, 환경, 기술, 문화)
+        sourceRatio:
+          $ref: "#/components/schemas/RatioPair"
+        questionTypeRatio:
+          $ref: "#/components/schemas/QuestionTypeRatio"
+        difficultyRatio:
+          $ref: "#/components/schemas/DifficultyRatio"
+        examStyle:
+          type: string
+          enum: [standard, past_exam]
+          description: 출제 방식 — standard(일반 모의고사) 또는 past_exam(기출문제 만들기, 학교 시험지 2단 형식)
+        pastExamText:
+          type: ["string", "null"]
+          description: 기출문제 만들기에서 참고할 학교 기출 시험지 텍스트 (문항 구성·발문·유형을 따라 출제)
+      required:
+        - region
+        - schoolName
+        - grade
+        - semester
+        - examType
+        - examMinutes
+        - totalQuestions
+        - totalScore
+        - publisher
+        - worksheetIds
+        - externalTopics
+        - sourceRatio
+        - questionTypeRatio
+        - difficultyRatio
+
+    GenerateMockExamInput:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Exam title
+        config:
+          $ref: "#/components/schemas/MockExamConfig"
+      required:
+        - title
+        - config
+
+    GeneratedMockExam:
+      type: object
+      properties:
+        title:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/MockExamQuestion"
+          description: Candidate questions (about 1.8-2x totalQuestions) for teacher selection
+      required:
+        - title
+        - candidates
+
+    MockExamInput:
+      type: object
+      properties:
+        title:
+          type: string
+        status:
+          type: string
+          enum: [draft, final]
+          description: draft while the teacher is still editing, final when approved
+        config:
+          $ref: "#/components/schemas/MockExamConfig"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MockExamQuestion"
+          description: Selected questions in exam order
+      required:
+        - title
+        - status
+        - config
+        - questions
+
+    MockExamSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        schoolName:
+          type: string
+        examType:
+          type: string
+        status:
+          type: string
+        questionCount:
+          type: integer
+        totalScore:
+          type: integer
+        approvedCount:
+          type: integer
+          description: Number of questions with reviewStatus approved
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - schoolName
+        - examType
+        - status
+        - questionCount
+        - totalScore
+        - approvedCount
+        - createdAt
+
+    MockExam:
+      allOf:
+        - $ref: "#/components/schemas/MockExamInput"
+        - type: object
+          properties:
+            id:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - id
+            - createdAt
+            - updatedAt
+
+    WorksheetStats:
+      type: object
+      properties:
+        totalWorksheets:
+          type: integer
+        totalQuestions:
+          type: integer
+        recentWorksheets:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorksheetSummary"
+      required:
+        - totalWorksheets
+        - totalQuestions
+        - recentWorksheets

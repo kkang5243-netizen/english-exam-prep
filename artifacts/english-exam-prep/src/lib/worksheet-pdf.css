@@ -1,0 +1,317 @@
+/* Direct-download worksheet PDF styling. Every rule scoped to .worksheet-pdf-export. */
+.worksheet-pdf-export {
+  --pdf-ink: #1f2937;
+  --pdf-sub: #6b7280;
+  --pdf-line: #d4d8de;
+  --pdf-soft: #f6f7f9;
+  --pdf-accent: #2f4f7f;
+  --pdf-accent-soft: #eaeff6;
+  font-family: "Worksheet PDF", sans-serif;
+  color: var(--pdf-ink);
+  background: #fff;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.worksheet-pdf-export,
+.worksheet-pdf-export * { box-sizing: border-box; }
+.worksheet-pdf-export * { animation: none !important; transition: none !important; }
+
+/* Page geometry (fixed) */
+.worksheet-pdf-export .worksheet-pdf-page {
+  width: 794px; height: 1123px; padding: 44px 48px;
+  background: #fff; position: relative; overflow: hidden;
+}
+.worksheet-pdf-export .worksheet-pdf-page-header {
+  height: 38px; display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 16px; border-bottom: 1px solid var(--pdf-line); padding-bottom: 10px;
+  font-size: 10px; color: var(--pdf-sub);
+}
+.worksheet-pdf-export .worksheet-pdf-page-header > :first-child {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.worksheet-pdf-export .worksheet-pdf-page-header > :last-child { flex: none; color: var(--pdf-accent); }
+.worksheet-pdf-export .worksheet-pdf-page-body {
+  height: 953px; width: 698px; overflow: visible; display: flow-root; padding-top: 14px;
+}
+.worksheet-pdf-export .worksheet-pdf-page-footer {
+  height: 28px; border-top: 1px solid var(--pdf-line); padding-top: 8px;
+  font-size: 9px; color: var(--pdf-sub); text-align: right;
+}
+.worksheet-pdf-export .flex-1 { min-width: 0; }
+.worksheet-pdf-export .worksheet-pdf-unit:first-child { margin-top: 0; }
+/* Screen cards fill a grid row; exported cards must use their natural height.
+   A 100%-height card after a heading otherwise forces a title-only page. */
+.worksheet-pdf-export .worksheet-pdf-unit.h-full { height: auto; }
+
+/* Body */
+.worksheet-pdf-export .worksheet-pdf-page-body { font-size: 13px; }
+.worksheet-pdf-export .worksheet-pdf-page-body > * { max-width: 698px; }
+.worksheet-pdf-export .worksheet-pdf-page-body > * + * { margin-top: 14px; }
+.worksheet-pdf-export .space-y-12 > * + *,
+.worksheet-pdf-export .space-y-10 > * + *,
+.worksheet-pdf-export .space-y-8 > * + * { margin-top: 14px; }
+.worksheet-pdf-export .space-y-6 > * + * { margin-top: 12px; }
+.worksheet-pdf-export .space-y-4 > * + *,
+.worksheet-pdf-export .space-y-3 > * + * { margin-top: 8px; }
+.worksheet-pdf-export .space-y-2 > * + * { margin-top: 5px; }
+.worksheet-pdf-export .grid.gap-8,
+.worksheet-pdf-export .grid.gap-12 { gap: 14px; }
+.worksheet-pdf-export .print-section-header { display: none; }
+.worksheet-pdf-export .break-inside-avoid,
+.worksheet-pdf-export .exam-question,
+.worksheet-pdf-export .writing-step,
+.worksheet-pdf-export .pdf-block { max-width: 100%; }
+
+/* Typography */
+.worksheet-pdf-export h2 { font-size: 20px; line-height: 1.3; font-weight: 800; color: var(--pdf-ink); }
+.worksheet-pdf-export h3 { font-size: 15px; font-weight: 700; }
+.worksheet-pdf-export h4 { font-size: 15px; font-weight: 700; color: var(--pdf-accent); line-height: 1.4; }
+.worksheet-pdf-export .text-3xl { font-size: 22px; line-height: 1.3; }
+.worksheet-pdf-export .text-2xl { font-size: 20px; line-height: 1.3; }
+.worksheet-pdf-export .text-xl { font-size: 15px; }
+.worksheet-pdf-export .text-lg { font-size: 14px; line-height: 1.6; }
+.worksheet-pdf-export .text-base { font-size: 13px; }
+.worksheet-pdf-export .text-sm { font-size: 12px; }
+.worksheet-pdf-export .text-xs,
+.worksheet-pdf-export .text-\[11px\] { font-size: 10.5px; }
+.worksheet-pdf-export .font-serif { font-family: "Worksheet PDF", sans-serif; }
+.worksheet-pdf-export p, .worksheet-pdf-export li { overflow-wrap: anywhere; word-break: keep-all; margin: 0; }
+
+/* Neutralize palette to restrained tones */
+.worksheet-pdf-export .text-gray-900,
+.worksheet-pdf-export .text-black { color: var(--pdf-ink); }
+.worksheet-pdf-export .text-gray-800,
+.worksheet-pdf-export .text-gray-700 { color: #374151; }
+.worksheet-pdf-export .text-gray-600,
+.worksheet-pdf-export .text-gray-500,
+.worksheet-pdf-export .text-gray-400 { color: var(--pdf-sub); }
+.worksheet-pdf-export .text-primary { color: var(--pdf-accent); }
+.worksheet-pdf-export .bg-gray-50,
+.worksheet-pdf-export .bg-gray-50\/50 { background: var(--pdf-soft); }
+.worksheet-pdf-export .bg-primary\/10 { background: var(--pdf-accent-soft); color: var(--pdf-accent); }
+.worksheet-pdf-export .border-gray-900,
+.worksheet-pdf-export .border-gray-800 { border-color: var(--pdf-accent); }
+.worksheet-pdf-export .border-black { border-color: #374151; }
+.worksheet-pdf-export .divide-black > * + * { border-color: #374151; }
+.worksheet-pdf-export .border-gray-300 { border-color: var(--pdf-line); }
+.worksheet-pdf-export .border-b-2 { border-bottom-width: 1.5px; }
+.worksheet-pdf-export .border-2 { border-width: 1.25px; }
+.worksheet-pdf-export .shadow-sm { box-shadow: none; }
+
+/* Passage box */
+.worksheet-pdf-export .rounded-lg.border.bg-white.p-6 {
+  border: 1px solid var(--pdf-line); border-radius: 6px; padding: 18px 20px; background: #fff;
+}
+.worksheet-pdf-export .leading-8 { line-height: 1.95; }
+
+/* Exam header */
+.worksheet-pdf-export .exam-header { margin-bottom: 4px; }
+.worksheet-pdf-export .exam-header .py-5 { padding-top: 14px; padding-bottom: 14px; }
+
+/* Questions */
+.worksheet-pdf-export .exam-question { break-inside: avoid; }
+.worksheet-pdf-export .question-prompt { gap: 8px; }
+.worksheet-pdf-export .question-prompt p { font-size: 14px; font-weight: 600; line-height: 1.6; }
+.worksheet-pdf-export .question-prompt > span { width: 26px; flex: none; font-size: 14px; }
+.worksheet-pdf-export .exam-question .pl-9 { padding-left: 34px; }
+.worksheet-pdf-export .question-choice { font-size: 13px; line-height: 1.55; }
+.worksheet-pdf-export .exam-question .space-y-2 > * + * { margin-top: 4px; }
+.worksheet-pdf-export .exam-question.space-y-6 > * + * { margin-top: 10px; }
+.worksheet-pdf-export .answer-writing-area { padding-left: 34px; }
+.worksheet-pdf-export .answer-writing-area .h-8 { height: 30px; }
+.worksheet-pdf-export .answer-writing-area > div {
+  border: 1px solid var(--pdf-line); border-radius: 4px; background: #fff;
+}
+.worksheet-pdf-export .border-dashed { border-style: solid; border-color: var(--pdf-line); }
+
+/* Badges */
+.worksheet-pdf-export [class*="inline-flex"][class*="rounded-md"][class*="border"] {
+  background: var(--pdf-accent-soft); border-color: transparent; color: var(--pdf-accent);
+  font-size: 12px; padding: 2px 10px;
+}
+
+/* Chunk blank dimensions; semantic color fills are defined below. */
+.worksheet-pdf-export span[class*="h-9"][class*="rounded"] {
+  height: 26px; max-width: 100%; border: 0; border-bottom: 1.25px solid #8a96a8; border-radius: 0;
+  background: transparent; padding: 0 2px; align-items: flex-end; opacity: 1;
+}
+.worksheet-pdf-export span[class*="h-9"] .font-serif { font-size: 13px; font-weight: 600; color: var(--pdf-sub); }
+.worksheet-pdf-export .flex-wrap { row-gap: 8px; }
+.worksheet-pdf-export .leading-loose { line-height: 1.7; }
+
+/* Chunking items */
+.worksheet-pdf-export .break-inside-avoid.p-4 { padding: 8px 4px; border-bottom: 1px solid #e8eaee; border-radius: 0; }
+.worksheet-pdf-export .print-number,
+.worksheet-pdf-export .w-8.h-8 { width: 24px; height: 24px; font-size: 12px; flex: none; }
+.worksheet-pdf-export .bg-gray-900 { background: var(--pdf-accent); }
+
+/* Grammar cards: single column, one per unit */
+.worksheet-pdf-export .grid.md\:grid-cols-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.worksheet-pdf-export [class*="border-t-4"] {
+  border: 1px solid var(--pdf-line); border-top: 3px solid var(--pdf-accent); border-radius: 6px;
+  background: #fff; width: 100%; height: auto;
+}
+.worksheet-pdf-export [class*="border-t-4"] > * { padding: 12px 16px; }
+.worksheet-pdf-export [class*="border-t-4"] > *:first-child { padding-bottom: 4px; }
+.worksheet-pdf-export [class*="border-t-4"] .bg-gray-50 { padding: 10px 12px; border-radius: 4px; line-height: 1.7; }
+.worksheet-pdf-export [class*="border-t-4"] h5 { font-size: 11px; letter-spacing: .06em; color: var(--pdf-sub); }
+.worksheet-pdf-export [class*="border-t-4"] li { font-size: 12.5px; line-height: 1.6; }
+
+/* Writing */
+.worksheet-pdf-export .writing-header { margin-bottom: 4px; }
+.worksheet-pdf-export .writing-exercise.space-y-4 > * + * { margin-top: 10px; }
+.worksheet-pdf-export .writing-step { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; width: 100%; }
+.worksheet-pdf-export .writing-step .pt-2 { padding-top: 6px; }
+.worksheet-pdf-export .writing-step .rounded-full.border {
+  background: var(--pdf-soft); border-color: var(--pdf-line); color: #4b5563; font-size: 11px; padding: 1px 9px;
+}
+.worksheet-pdf-export .writing-step .rounded-full.bg-gray-900 { background: var(--pdf-accent); color: #fff; font-size: 11px; padding: 1px 9px; }
+.worksheet-pdf-export .writing-step > div:last-child { min-width: 0; border-color: var(--pdf-line); border-radius: 6px; }
+.worksheet-pdf-export .writing-step .min-h-\[58px\] { min-height: 44px; padding: 8px 10px; background: #fff; }
+.worksheet-pdf-export .writing-step .border-2 { border-width: 1px; border-color: var(--pdf-line); background: #fff; }
+.worksheet-pdf-export .writing-step .h-11 { height: 34px; }
+
+/* Answer boxes (if ever shown) */
+.worksheet-pdf-export .answer-box { background: var(--pdf-accent-soft); border: 1px solid #d3dce9; border-radius: 4px; }
+
+/* These layouts must be identical when paginating on mobile and capturing A4. */
+.worksheet-pdf-export .vocab-list-row {
+  grid-template-columns: 28px minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 12px;
+}
+.worksheet-pdf-export .vocab-list-row > :last-child {
+  grid-column: 3 / 4;
+}
+.worksheet-pdf-export .syntax-role-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.worksheet-pdf-export .syntax-role-grid p { font-size: 11px; line-height: 1.6; }
+.worksheet-pdf-export .vocab-row { overflow-wrap: anywhere; }
+
+/* ===== Typeset refinement: paper ink, hairline rules, aligned answer lines ===== */
+.worksheet-pdf-export {
+  --pdf-ink: #111827; --pdf-sub: #4b5563; --pdf-line: #b8bec8; --pdf-rule: #8d95a3;
+  --pdf-accent: #1f3a63; --pdf-accent-soft: #eef1f6;
+  line-height: 1.55; letter-spacing: 0; font-kerning: normal; text-rendering: geometricPrecision;
+}
+.worksheet-pdf-export .worksheet-pdf-page-header { border-bottom: 1px solid var(--pdf-rule); color: var(--pdf-sub); }
+.worksheet-pdf-export .worksheet-pdf-page-footer { border-top: 1px solid var(--pdf-rule); }
+.worksheet-pdf-export .worksheet-pdf-page-header > :last-child { color: var(--pdf-ink); font-weight: 700; }
+
+/* Title hierarchy: 20 / 15 / 13 / 11 */
+.worksheet-pdf-export h2 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.worksheet-pdf-export h4 { font-size: 16px; font-weight: 800; color: var(--pdf-ink); line-height: 1.35; }
+.worksheet-pdf-export h3 { font-size: 15px; font-weight: 800; padding-bottom: 5px; border-bottom: 1px solid var(--pdf-ink); }
+.worksheet-pdf-export h4 + p, .worksheet-pdf-export h2 + p { margin-top: 3px; color: var(--pdf-sub); font-size: 11.5px; line-height: 1.5; }
+.worksheet-pdf-export .border-b.pb-3, .worksheet-pdf-export .border-b.pb-2, .worksheet-pdf-export .border-b.pb-1 { border-bottom: 1px solid var(--pdf-rule); }
+.worksheet-pdf-export .border-b-2.pb-3, .worksheet-pdf-export .border-b-2.pb-4 { border-bottom: 1.5px solid var(--pdf-ink); }
+.worksheet-pdf-export .text-blue-700 { color: var(--pdf-accent); }
+.worksheet-pdf-export .text-gray-700, .worksheet-pdf-export .text-gray-800 { color: #1f2937; }
+.worksheet-pdf-export .text-slate-900, .worksheet-pdf-export .text-slate-800 { color: var(--pdf-ink); }
+
+/* Flat boxes: hairline, small radius, no tint */
+.worksheet-pdf-export .rounded-lg, .worksheet-pdf-export .rounded-md { border-radius: 3px; }
+.worksheet-pdf-export .border { border-width: 1px; }
+.worksheet-pdf-export .border, .worksheet-pdf-export .border-slate-300 { border-color: var(--pdf-line); }
+.worksheet-pdf-export .bg-blue-50, .worksheet-pdf-export .bg-amber-50 { background: var(--pdf-soft); border-color: var(--pdf-line); }
+.worksheet-pdf-export .answer-box { background: var(--pdf-soft); border: 1px solid var(--pdf-line); border-left: 3px solid var(--pdf-accent); border-radius: 0; }
+.worksheet-pdf-export .rounded-lg.border.bg-white.p-6 { border: 0; border-top: 1px solid var(--pdf-rule); border-bottom: 1px solid var(--pdf-rule); border-radius: 0; padding: 14px 2px; }
+.worksheet-pdf-export .leading-8 { line-height: 1.9; font-size: 14px; }
+
+/* Exam / writing name table: one continuous outer line, inner rules same weight */
+.worksheet-pdf-export .exam-header > .border-2,
+.worksheet-pdf-export .writing-header.border-2 { border: 1.5px solid var(--pdf-ink); border-radius: 0; }
+.worksheet-pdf-export .exam-header .border-b-2,
+.worksheet-pdf-export .writing-header .border-b-2 { border-bottom: 1.5px solid var(--pdf-ink); }
+.worksheet-pdf-export .exam-header .text-center { padding: 12px 16px; }
+.worksheet-pdf-export .exam-header h2 { font-size: 22px; }
+.worksheet-pdf-export .divide-x-2 > * + * { border-left: 1.5px solid var(--pdf-ink); border-color: var(--pdf-ink); }
+.worksheet-pdf-export .divide-x-2 > * { min-height: 34px; display: flex; align-items: center; font-size: 12.5px; color: var(--pdf-ink); }
+.worksheet-pdf-export .divide-x-2 .text-gray-400 { color: var(--pdf-sub); }
+
+/* Questions */
+.worksheet-pdf-export .question-prompt p { font-size: 13.5px; font-weight: 700; }
+.worksheet-pdf-export .question-prompt > span { font-weight: 800; }
+.worksheet-pdf-export .question-choice { font-size: 12.5px; }
+.worksheet-pdf-export .border-t.border-dashed { border-top: 1px solid var(--pdf-rule); padding-top: 14px; }
+.worksheet-pdf-export .answer-writing-area > div { border: 0; border-radius: 0; background: transparent; }
+.worksheet-pdf-export .answer-writing-area .h-8 { height: 32px; border-bottom: 1px solid var(--pdf-rule); }
+.worksheet-pdf-export .answer-writing-area > div > .h-8:last-child { border-bottom: 1px solid var(--pdf-rule); }
+.worksheet-pdf-export [class*="inline-flex"][class*="rounded-md"][class*="border"] {
+  background: #fff; color: var(--pdf-ink); border: 1px solid var(--pdf-ink); border-radius: 2px; font-weight: 800; padding: 1px 10px;
+}
+
+/* Ruled lines (discussion, retelling, vocab test) */
+.worksheet-pdf-export .h-8.border-b { border-bottom: 1px solid var(--pdf-rule); height: 30px; }
+.worksheet-pdf-export .h-8.border-b-2 { border-bottom: 1px solid var(--pdf-ink); height: 26px; }
+.worksheet-pdf-export .pdf-block.rounded-md.border { border: 1px solid var(--pdf-line); padding: 10px 12px; }
+.worksheet-pdf-export .vocab-row .font-bold.text-base { font-size: 13px; }
+.worksheet-pdf-export .vocab-row .font-serif.text-lg { font-size: 15px; }
+.worksheet-pdf-export .vocab-row.border, .worksheet-pdf-export .vocab-list-row { border-width: 0 0 1px; border-color: var(--pdf-line); border-radius: 0; padding: 7px 2px; align-items: start; }
+.worksheet-pdf-export .vocab-row .text-primary { color: var(--pdf-accent); }
+.worksheet-pdf-export .vocab-row.bg-blue-50 { background: transparent; }
+.worksheet-pdf-export .vocab-row p { line-height: 1.45; }
+.worksheet-pdf-export .vocab-row .text-sm { font-size: 11.5px; }
+
+/* Order boxes */
+.worksheet-pdf-export .border-2.border-slate-700 { border: 1.25px solid var(--pdf-ink); border-radius: 2px; background: #fff; }
+.worksheet-pdf-export .bg-slate-800 { background: var(--pdf-ink); }
+
+/* Chunk blanks: single underline, with the same color coding as the screen. */
+.worksheet-pdf-export span[class*="h-9"][class*="rounded"] { height: 26px; border-bottom: 1px solid var(--pdf-ink); }
+.worksheet-pdf-export span[class*="h-9"] .font-serif { font-size: 13px; font-weight: 700; color: var(--pdf-sub); }
+.worksheet-pdf-export .break-inside-avoid.p-4 { padding: 10px 2px; border-bottom: 1px solid var(--pdf-line); }
+.worksheet-pdf-export .print-number, .worksheet-pdf-export .w-8.h-8 { background: var(--pdf-ink); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.worksheet-pdf-export .print-number { background: #fff; color: var(--pdf-ink); border: 1px solid var(--pdf-ink); }
+
+/* Grammar: flat card, grouped examples */
+.worksheet-pdf-export [class*="border-t-4"] { border: 1px solid var(--pdf-line); border-top: 2px solid var(--pdf-ink); border-radius: 0; }
+.worksheet-pdf-export [class*="border-t-4"] .bg-gray-50 { background: var(--pdf-soft); border-radius: 0; }
+.worksheet-pdf-export [class*="border-t-4"] li { font-size: 12.5px; }
+.worksheet-pdf-export [class*="border-t-4"] h5 { color: var(--pdf-ink); border-bottom: 1px solid var(--pdf-line); padding-bottom: 3px; }
+
+/* Syntax */
+.worksheet-pdf-export .syntax-role-grid { gap: 5px; }
+.worksheet-pdf-export .syntax-role-grid > div { border-radius: 2px; padding: 5px 6px; }
+.worksheet-pdf-export .syntax-role-grid p { font-size: 10.5px; line-height: 1.45; }
+
+/* Writing steps */
+.worksheet-pdf-export .writing-step > div:last-child { border: 1px solid var(--pdf-line); border-radius: 2px; background: #fff; }
+.worksheet-pdf-export .writing-step .border-2 { border: 1px solid var(--pdf-ink); border-radius: 2px; }
+.worksheet-pdf-export .writing-step .h-11 { height: 36px; border-bottom: 1px solid var(--pdf-rule); }
+.worksheet-pdf-export .writing-step .h-11:last-child { border-bottom: 0; }
+.worksheet-pdf-export .writing-step .rounded-full.border { background: #fff; border-color: var(--pdf-ink); color: var(--pdf-ink); }
+.worksheet-pdf-export .writing-step .rounded-full.bg-gray-900, .worksheet-pdf-export .bg-gray-900 { background: var(--pdf-ink); }
+
+/* Learning colors are meaningful: keep chunk groups and S/V/O/C/M distinct.
+   Explicit RGB values also keep capture independent of utility color formats. */
+.worksheet-pdf-export [class~="bg-blue-100"] { --pdf-study-fill: #dbeafe; --pdf-study-ink: #1e40af; --pdf-study-border: #bfdbfe; }
+.worksheet-pdf-export [class~="bg-green-100"] { --pdf-study-fill: #dcfce7; --pdf-study-ink: #166534; --pdf-study-border: #bbf7d0; }
+.worksheet-pdf-export [class~="bg-purple-100"] { --pdf-study-fill: #f3e8ff; --pdf-study-ink: #6b21a8; --pdf-study-border: #e9d5ff; }
+.worksheet-pdf-export [class~="bg-orange-100"] { --pdf-study-fill: #ffedd5; --pdf-study-ink: #9a3412; --pdf-study-border: #fed7aa; }
+.worksheet-pdf-export [class~="bg-pink-100"] { --pdf-study-fill: #fce7f3; --pdf-study-ink: #9d174d; --pdf-study-border: #fbcfe8; }
+.worksheet-pdf-export [class~="bg-red-100"] { --pdf-study-fill: #fee2e2; --pdf-study-ink: #991b1b; --pdf-study-border: #fecaca; }
+.worksheet-pdf-export [class~="bg-blue-50"] { --pdf-study-fill: #eff6ff; --pdf-study-ink: #1e40af; --pdf-study-border: #bfdbfe; }
+.worksheet-pdf-export [class~="bg-red-50"] { --pdf-study-fill: #fef2f2; --pdf-study-ink: #991b1b; --pdf-study-border: #fecaca; }
+.worksheet-pdf-export [class~="bg-green-50"] { --pdf-study-fill: #f0fdf4; --pdf-study-ink: #166534; --pdf-study-border: #bbf7d0; }
+.worksheet-pdf-export [class~="bg-purple-50"] { --pdf-study-fill: #faf5ff; --pdf-study-ink: #6b21a8; --pdf-study-border: #e9d5ff; }
+.worksheet-pdf-export [class~="bg-orange-50"] { --pdf-study-fill: #fff7ed; --pdf-study-ink: #9a3412; --pdf-study-border: #fed7aa; }
+.worksheet-pdf-export [class~="bg-blue-100"],
+.worksheet-pdf-export [class~="bg-green-100"],
+.worksheet-pdf-export [class~="bg-purple-100"],
+.worksheet-pdf-export [class~="bg-orange-100"],
+.worksheet-pdf-export [class~="bg-pink-100"],
+.worksheet-pdf-export [class~="bg-red-100"],
+.worksheet-pdf-export [class~="bg-blue-50"],
+.worksheet-pdf-export [class~="bg-red-50"],
+.worksheet-pdf-export [class~="bg-green-50"],
+.worksheet-pdf-export [class~="bg-purple-50"],
+.worksheet-pdf-export [class~="bg-orange-50"],
+.worksheet-pdf-export span.h-9[class*="bg-"] {
+  background-color: var(--pdf-study-fill);
+  color: var(--pdf-study-ink);
+  border-color: var(--pdf-study-border);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.worksheet-pdf-export span[class*="h-9"] .font-serif { color: inherit; }

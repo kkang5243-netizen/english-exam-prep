@@ -1,0 +1,161 @@
+/* 학교 시험지(A4 2단) — screen preview, print and PDF capture share these rules.
+   Sizes are px at 96dpi so one .sp-page is exactly one A4 sheet (794 × 1123). */
+.sp-page {
+  --sp-ink: #111;
+  --sp-sub: #444;
+  --sp-line: #111;
+  width: 794px;
+  height: 1123px;
+  padding: 34px 40px 22px;
+  background: #fff;
+  color: var(--sp-ink);
+  font-family: "Worksheet PDF", "Pretendard", "Malgun Gothic", sans-serif;
+  font-synthesis: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+.sp-page *,
+.sp-measure * { box-sizing: border-box; }
+
+/* ── First-page header ── */
+.sp-head { flex: none; margin-bottom: 10px; }
+.sp-head-top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  font-size: 11px; color: var(--sp-sub); margin-bottom: 4px;
+}
+.sp-title-box {
+  border: 2px solid var(--sp-line);
+  border-bottom-width: 1px;
+  text-align: center;
+  padding: 9px 8px 8px;
+}
+.sp-title { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+.sp-subject { font-size: 13px; font-weight: 600; margin-top: 2px; letter-spacing: 0.3em; }
+.sp-id-table {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  border: 2px solid var(--sp-line); border-top-width: 1px;
+  font-size: 12px; text-align: center;
+}
+.sp-id-table td { border: 1px solid var(--sp-line); height: 26px; padding: 0 4px; }
+.sp-id-table td.sp-th { background: #f0f0f0; font-weight: 700; }
+.sp-notice {
+  margin-top: 6px; border: 1px solid #777; padding: 5px 9px;
+  font-size: 11px; line-height: 1.55; color: #222;
+}
+
+/* ── Running header (page 2+) ── */
+.sp-run {
+  flex: none; display: flex; justify-content: space-between; align-items: flex-end;
+  font-size: 10.5px; color: var(--sp-sub);
+  border-bottom: 2px solid var(--sp-line); padding-bottom: 5px; margin-bottom: 12px;
+  height: 26px;
+}
+
+/* ── Two columns with a centre rule ── */
+.sp-body {
+  flex: 1 1 auto; min-height: 0; position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 30px;
+  border-top: 2px solid var(--sp-line);
+  padding-top: 12px;
+}
+.sp-page:not(.sp-first) .sp-body { border-top: 0; padding-top: 0; }
+.sp-body::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+  border-left: 1px solid var(--sp-line);
+}
+.sp-col { min-height: 0; overflow: hidden; }
+
+/* ── Footer ── */
+.sp-foot {
+  flex: none; height: 26px; margin-top: 8px;
+  border-top: 1px solid var(--sp-line);
+  display: flex; justify-content: space-between; align-items: flex-end;
+  font-size: 10.5px; color: var(--sp-sub);
+}
+.sp-foot .sp-pno { font-size: 12px; color: var(--sp-ink); font-weight: 600; }
+
+/* ── Question parts (all spacing is padding so measured heights add up) ── */
+.sp-q-gap { height: 18px; }
+.sp-banner {
+  padding: 2px 0 10px;
+}
+.sp-banner > div {
+  border: 1.5px solid var(--sp-line); background: #f0f0f0;
+  text-align: center; font-weight: 800; font-size: 13px; letter-spacing: 0.6em;
+  padding: 3px 0 3px 0.6em;
+}
+.sp-prompt {
+  font-size: 13px; line-height: 1.6; font-weight: 600;
+  padding-bottom: 6px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 5px;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.sp-prompt .sp-no { font-weight: 800; white-space: nowrap; }
+.sp-prompt .sp-text { white-space: pre-wrap; }
+.sp-prompt .sp-pts { font-weight: 500; white-space: nowrap; }
+/* Paragraph slices of one box. Caps swap 1px of padding for a 1px border so
+   every slice keeps the same measured height wherever it is cut. */
+.sp-passage {
+  font-size: 12.5px; line-height: 1.62; font-weight: 400;
+  padding: 4px 10px;
+  border-left: 1px solid var(--sp-line); border-right: 1px solid var(--sp-line);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.sp-passage.sp-cap-top { border-top: 1px solid var(--sp-line); padding-top: 3px; }
+.sp-passage.sp-cap-bottom { border-bottom: 1px solid var(--sp-line); padding-bottom: 3px; }
+.sp-passage-after { height: 8px; }
+.sp-choices {
+  font-size: 12.5px; line-height: 1.55;
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2px;
+  padding-left: 4px;
+}
+.sp-choices.sp-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; }
+.sp-choices.sp-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
+.sp-choice { display: grid; grid-template-columns: 18px minmax(0, 1fr); overflow-wrap: anywhere; white-space: pre-wrap; }
+.sp-answer {
+  margin-top: 2px; border: 1px solid var(--sp-line);
+  font-size: 11px; color: var(--sp-sub); padding: 4px 8px;
+}
+.sp-answer.sp-short { height: 40px; }
+.sp-answer.sp-long { height: 104px; }
+.sp-end {
+  padding-top: 14px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.2em;
+}
+.sp-end-note { font-size: 10.5px; font-weight: 400; letter-spacing: 0; color: var(--sp-sub); margin-top: 4px; }
+
+/* ── Offscreen measuring host ── */
+.sp-measure {
+  position: fixed; left: -12000px; top: 0; visibility: hidden; pointer-events: none;
+}
+
+/* ── Screen preview: scaled sheets on a grey desk ── */
+.sp-preview { background: #e5e7eb; padding: 16px 0; border-radius: 8px; }
+.sp-sheet-slot { margin: 0 auto 16px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.18); background: #fff; }
+.sp-sheet-slot:last-child { margin-bottom: 0; }
+.sp-sheet-slot > .sp-page { transform-origin: top left; }
+
+/* ── Print: only the paper, one sheet per A4 page, no margins ── */
+@page school-paper { size: A4; margin: 0; }
+@media print {
+  .sp-print-root { display: block !important; }
+  .sp-print-root .sp-preview { background: none !important; padding: 0 !important; border-radius: 0 !important; }
+  .sp-print-root .sp-sheet-slot {
+    width: auto !important; height: auto !important; margin: 0 !important;
+    box-shadow: none !important; overflow: visible !important;
+  }
+  .sp-print-root .sp-sheet-slot > .sp-page { transform: none !important; }
+  /* A4 is 793.7 × 1122.5 CSS px; a full 794 × 1123 sheet would spill a blank page. */
+  .sp-print-root .sp-page { page: school-paper; break-after: page; page-break-after: always; width: 793px; height: 1122px; }
+  .sp-print-root .sp-sheet-slot:last-child .sp-page { break-after: auto; page-break-after: auto; }
+  .sp-print-host { padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; }
+  .sp-print-host > * { margin: 0 !important; }
+  .sp-measure { display: none !important; }
+  /* Everything printed from this view uses the margin-less named page;
+     mixing it with the default @page would start an extra blank sheet. */
+  body:has(.sp-print-host) { page: school-paper; }
+  main { overflow: visible !important; }
+}

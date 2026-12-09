@@ -1,0 +1,21 @@
+# Render Blueprint — 무료 구성: Render Free 웹 서비스(화면 + /api) + Neon Free PostgreSQL(외부).
+# Render 무료 DB는 30일 뒤 만료되므로 사용하지 않습니다.
+# 비밀값은 여기에 쓰지 않습니다. sync: false 항목은 Render 화면에서 직접 입력합니다.
+services:
+  - type: web
+    name: english-exam-prep
+    runtime: node
+    region: singapore
+    plan: free               # 15분 무접속 시 잠듦, 다음 접속 때 약 1분 후 깨어남
+    buildCommand: npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile --prod=false && pnpm run build:node && pnpm run db:push
+    startCommand: pnpm run start:node
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL       # Neon 새 프로젝트의 연결 주소(Connection pooling 끈 것)
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

@@ -1,0 +1,16 @@
+/* Self-hosted, complete Korean/Latin font. No CDN or device font dependency. */
+@font-face {
+  font-family: "Worksheet PDF";
+  src: url("../assets/fonts/PretendardVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+}
+
+.worksheet-pdf-export,
+.worksheet-pdf-export *,
+.pdf-font-export,
+.pdf-font-export * {
+  font-family: "Worksheet PDF", sans-serif !important;
+  font-synthesis: none;
+}
