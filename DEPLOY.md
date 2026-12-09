@@ -6,7 +6,7 @@
 
 | 단계 | 명령 |
 |---|---|
-| 설치 | `npm install -g pnpm@10.28.0 && pnpm install --frozen-lockfile --prod=false` |
+| 설치 | `pnpm install --frozen-lockfile --prod=false` (Render에는 pnpm이 이미 있음. `npm install -g`는 읽기 전용 오류로 실패) |
 | 빌드 | `pnpm run build:node` |
 | DB 스키마 | `pnpm run db:push` (빈 DB에 테이블 생성. 기존 데이터를 지우지 않음. `push-force` 금지) |
 | 시작 | `pnpm run start:node` |
