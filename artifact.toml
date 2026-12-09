@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "중2 영어 내신 대비 워크시트 생성기"
+version = "1.0.0"
+id = "artifacts/english-exam-prep"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24363
+
+[services.development]
+run = "pnpm --filter @workspace/english-exam-prep run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/english-exam-prep", "run", "build" ]
+publicDir = "artifacts/english-exam-prep/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24363"
+BASE_PATH = "/"
